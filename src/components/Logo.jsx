@@ -1,4 +1,5 @@
 import React from 'react';
+import { assetUrl } from '../lib/assetUrl';
 
 export function Logo({ variant = "full", size = "normal", className = "" }) {
   const heightClasses = {
@@ -11,10 +12,10 @@ export function Logo({ variant = "full", size = "normal", className = "" }) {
   return (
     <div className={`flex items-center cursor-pointer select-none group ${className}`}>
       <img
-        src="/logo.jpeg?v=2"
+        src={assetUrl('/logo.jpeg?v=2')}
         onError={(e) => {
           e.target.onerror = null;
-          e.target.src = "/logo.png?v=2";
+          e.target.src = assetUrl('/logo.png?v=2');
         }}
         alt="DIBUZZ DIGITAL PRIVATE LIMITED"
         className={`${heightClasses[size] || heightClasses.normal} w-auto object-contain transition-all duration-300 group-hover:scale-105 rounded-md drop-shadow-xs`}

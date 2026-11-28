@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShieldCheck, Award, Building2, MapPin, Mail, Phone, Sparkles, ExternalLink } from 'lucide-react';
 import { Logo } from './Logo';
+import { assetUrl } from '../lib/assetUrl';
 
 export function AboutSection({ companyInfo }) {
   const whatsappNum = (companyInfo.whatsapp || '9128458850').replace(/\D/g, '').slice(-10);
@@ -31,7 +32,7 @@ export function AboutSection({ companyInfo }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-14">
           <div className="edumantra-card p-6 bg-white space-y-3">
             <div className="w-20 h-20 rounded-xl bg-emerald-50/50 border border-emerald-200 flex items-center justify-center p-2.5">
-              <img src="/mca-logo.svg" alt="Ministry of Corporate Affairs Logo" className="w-full h-full object-contain" />
+              <img src={assetUrl('/mca-logo.svg')} alt="Ministry of Corporate Affairs Logo" className="w-full h-full object-contain" />
             </div>
             <h3 className="text-base font-extrabold text-slate-900 font-heading">MCA Govt Registered</h3>
             <p className="text-xs text-slate-600 leading-relaxed font-medium">
@@ -42,7 +43,7 @@ export function AboutSection({ companyInfo }) {
 
           <div className="edumantra-card p-6 bg-white space-y-3">
             <div className="w-20 h-20 rounded-xl bg-emerald-50/50 border border-emerald-200 flex items-center justify-center p-2.5">
-              <img src="/msme-logo.png" alt="MSME Govt of India Logo" className="w-full h-full object-contain" />
+              <img src={assetUrl('/msme-logo.png')} alt="MSME Govt of India Logo" className="w-full h-full object-contain" />
             </div>
             <h3 className="text-base font-extrabold text-slate-900 font-heading">MSME Govt Recognized</h3>
             <p className="text-xs text-slate-600 leading-relaxed font-medium">

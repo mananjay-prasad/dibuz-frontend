@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { CourseExplorer } from './CourseExplorer';
 import { InternshipSection } from './InternshipSection';
+import { assetUrl } from '../lib/assetUrl';
 
 const formatMoney = value => new Intl.NumberFormat('en-IN', {
   style: 'currency', currency: 'INR', maximumFractionDigits: 0
@@ -130,7 +131,7 @@ export function StudentDashboard({
         <aside className="border-b border-slate-200 bg-white p-4 md:sticky md:top-20 md:h-[calc(100vh-80px)] md:w-64 md:shrink-0 md:overflow-y-auto md:border-b-0 md:border-r md:p-5">
           <div className="mb-4 flex min-w-0 items-center gap-3 md:mb-7">
             {currentUser.profileImage ? (
-              <img src={currentUser.profileImage} alt="" className="h-11 w-11 rounded-full border border-slate-200 object-cover" />
+              <img src={assetUrl(currentUser.profileImage)} alt="" className="h-11 w-11 rounded-full border border-slate-200 object-cover" />
             ) : (
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-sky-100 text-sm font-black text-sky-700">{initials || 'S'}</div>
             )}
@@ -215,7 +216,7 @@ export function StudentDashboard({
                       <div className="space-y-3">
                         {enrolledCourses.slice(0, 3).map(course => (
                           <div key={course.id} className="flex items-center gap-3 rounded-xl border border-slate-100 p-3">
-                            <img src={course.image || '/logo.png'} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-slate-100 object-cover" />
+                            <img src={assetUrl(course.image || '/logo.png')} alt="" className="h-14 w-14 shrink-0 rounded-lg bg-slate-100 object-cover" />
                             <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold text-slate-900">{course.title}</p><p className="mt-1 truncate text-xs text-slate-500">{course.category || 'Course'}{course.duration ? ` · ${course.duration}` : ''}</p></div>
                             <button type="button" onClick={() => onSelectCourse?.(course)} className="shrink-0 rounded-lg bg-sky-50 px-3 py-2 text-xs font-bold text-sky-700 hover:bg-sky-100">Details</button>
                           </div>
@@ -249,7 +250,7 @@ export function StudentDashboard({
                   <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
                     {enrolledCourses.map(course => (
                       <article key={course.id} className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-                        <img src={course.image || '/logo.png'} alt="" className="h-44 w-full bg-slate-100 object-cover" />
+                        <img src={assetUrl(course.image || '/logo.png')} alt="" className="h-44 w-full bg-slate-100 object-cover" />
                         <div className="p-5">
                           <div className="mb-3 flex items-center justify-between gap-2"><span className="rounded-md bg-emerald-50 px-2 py-1 text-[10px] font-bold uppercase text-emerald-700">Enrolled</span><span className="text-xs text-slate-500">{course.duration || ''}</span></div>
                           <h3 className="font-bold text-slate-900">{course.title}</h3>

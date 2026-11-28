@@ -4,6 +4,7 @@ import {
   X, RefreshCw, Database, Zap, AlertCircle, CheckCircle2, IndianRupee, Clock, Image as ImageIcon, HelpCircle, ExternalLink
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { assetUrl } from '../lib/assetUrl';
 
 /* â”€â”€â”€ Toast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Toast({ toasts, remove }) {
@@ -446,7 +447,7 @@ export function AdminDashboard({
                   <div key={item.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-violet-300 hover:shadow-lg transition-all group flex flex-col">
                     {item.image && (
                       <div className="h-32 w-full overflow-hidden bg-slate-100">
-                        <img src={item.image} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
+                        <img src={assetUrl(item.image)} alt={item.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform" />
                       </div>
                     )}
                     <div className="p-5 flex-1 flex flex-col">
@@ -503,7 +504,7 @@ export function AdminDashboard({
                   <div key={c.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-indigo-300 hover:shadow-lg transition-all group flex flex-col">
                     {c.image && (
                       <div className="h-40 overflow-hidden bg-slate-100">
-                        <img src={c.image} alt={c.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
+                        <img src={assetUrl(c.image)} alt={c.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
                       </div>
                     )}
                     <div className="p-5 flex-1 flex flex-col">

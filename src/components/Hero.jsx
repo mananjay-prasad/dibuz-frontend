@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, ArrowRight, Star, GraduationCap, Briefcase, ClipboardCheck, TrendingUp, Compass, Building2 } from 'lucide-react';
+import { assetUrl } from '../lib/assetUrl';
 
 export function Hero({ setActiveTab, onOpenAuthModal, companyInfo, courses = [], internships = [], users = [], transactions = [] }) {
   const courseCount = courses.length || 0;
@@ -15,7 +16,7 @@ export function Hero({ setActiveTab, onOpenAuthModal, companyInfo, courses = [],
         {/* Right Side Background Image - Clean Text-Free Student Workspace Photo */}
         <div className="absolute inset-0 z-0 overflow-hidden">
           <img
-            src="/hero-student-clean.jpg?v=3"
+            src={assetUrl('/hero-student-clean.jpg?v=3')}
             alt="DIBUZZ DIGITAL PRIVATE LIMITED Mentors & Students"
             className="w-full h-full object-cover object-center sm:object-right opacity-60 sm:opacity-85"
           />
@@ -30,14 +31,14 @@ export function Hero({ setActiveTab, onOpenAuthModal, companyInfo, courses = [],
             {/* Government & Corporate Accreditation Logos (MCA & MSME) */}
             <div className="inline-flex max-w-full items-center gap-3 sm:gap-5 py-2 px-3.5 sm:px-5 rounded-2xl bg-white/95 backdrop-blur-md border border-slate-200 shadow-2xs mb-1">
               <img 
-                src="/mca-logo.svg" 
+                src={assetUrl('/mca-logo.svg')}
                 alt="Ministry of Corporate Affairs Govt of India" 
                 className="h-7 sm:h-9 w-auto object-contain max-w-[85px] sm:max-w-none" 
                 title="Ministry of Corporate Affairs (Govt. of India)"
               />
               <div className="h-5 sm:h-7 w-px bg-slate-200"></div>
               <img 
-                src="/msme-logo.png" 
+                src={assetUrl('/msme-logo.png')}
                 alt="MSME Govt of India" 
                 className="h-7 sm:h-9 w-auto object-contain max-w-[85px] sm:max-w-none" 
                 title="MSME Govt. Recognized"
@@ -97,7 +98,7 @@ export function Hero({ setActiveTab, onOpenAuthModal, companyInfo, courses = [],
             <div className="block sm:hidden pt-3">
               <div className="relative rounded-2xl overflow-hidden border border-slate-200 shadow-lg">
                 <img
-                  src="/hero-student-clean.jpg?v=3"
+                  src={assetUrl('/hero-student-clean.jpg?v=3')}
                   alt="DIBUZZ DIGITAL PRIVATE LIMITED"
                   className="w-full h-44 object-cover object-center"
                 />

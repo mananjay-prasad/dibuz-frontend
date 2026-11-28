@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { assetUrl } from '../lib/assetUrl';
 import { Briefcase, Filter, Clock, ArrowRight, X, Building2, User, Mail, ShieldCheck, CheckCircle2, MapPin } from 'lucide-react';
 
 export function InternshipSection({ companyInfo, internships = [], currentUser, onOpenAuthModal, onEnrollCourse }) {
@@ -142,7 +143,7 @@ export function InternshipSection({ companyInfo, internships = [], currentUser, 
                 <div>
                   <div className="relative h-40 w-full overflow-hidden">
                     <img 
-                      src={item.image || getImage(item.title)} 
+                      src={assetUrl(item.image || getImage(item.title))} 
                       alt={item.title} 
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />

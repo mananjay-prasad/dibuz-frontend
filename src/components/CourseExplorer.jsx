@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { assetUrl } from '../lib/assetUrl';
 import { Filter, Search, BookOpen, Clock, ShieldCheck, ArrowRight } from 'lucide-react';
 
 export function CourseExplorer({ searchQuery, setSearchQuery, courses = [], onSelectCourse, onEnrollCourse, userEnrolledIds = [] }) {
@@ -107,7 +108,7 @@ export function CourseExplorer({ searchQuery, setSearchQuery, courses = [], onSe
               <div>
                 <div className="relative h-44 w-full overflow-hidden bg-slate-100">
                   <img
-                    src={course.image}
+                    src={assetUrl(course.image)}
                     alt={course.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                   />

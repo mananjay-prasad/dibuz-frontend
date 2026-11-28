@@ -1,5 +1,6 @@
 import React from 'react';
 import { Star, Clock, Users, ArrowRight, ShieldCheck, Check } from 'lucide-react';
+import { assetUrl } from '../lib/assetUrl';
 
 export function CourseCard({ course, onSelectCourse, onEnrollCourse, isEnrolled }) {
   const discountPercent = Math.round(((course.originalPrice - course.price) / course.originalPrice) * 100);
@@ -9,7 +10,7 @@ export function CourseCard({ course, onSelectCourse, onEnrollCourse, isEnrolled 
       {/* Thumbnail */}
       <div className="relative h-44 sm:h-48 overflow-hidden bg-slate-100 border-b border-slate-100">
         <img
-          src={course.image}
+          src={assetUrl(course.image)}
           alt={course.title}
           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
         />

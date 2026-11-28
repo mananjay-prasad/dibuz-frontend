@@ -2,6 +2,7 @@ import React from 'react';
 import { Logo } from './Logo';
 import { AnimatedSearchInput } from './AnimatedSearchInput';
 import { User, LogOut, ShieldCheck, BookOpen, LayoutDashboard, Menu, X, PhoneCall, Briefcase, Info, Home, ChevronRight, Mail, Award } from 'lucide-react';
+import { assetUrl } from '../lib/assetUrl';
 
 export function Navbar({ 
   currentUser, 
@@ -197,7 +198,7 @@ export function Navbar({
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-sky-100 flex items-center justify-center text-sky-700 font-bold border-2 border-white shadow-sm shrink-0 overflow-hidden">
                       {currentUser.profileImage ? (
-                        <img src={currentUser.profileImage} alt="Profile" className="w-full h-full object-cover" />
+                        <img src={assetUrl(currentUser.profileImage)} alt="Profile" className="w-full h-full object-cover" />
                       ) : (
                         currentUser.name ? currentUser.name.charAt(0).toUpperCase() : 'U'
                       )}

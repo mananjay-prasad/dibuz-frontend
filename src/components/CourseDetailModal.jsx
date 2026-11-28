@@ -1,5 +1,6 @@
 import React from 'react';
 import { X, CheckCircle2, Clock, Users, Star, Award, BookOpen, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react';
+import { assetUrl } from '../lib/assetUrl';
 
 export function CourseDetailModal({ course, onClose, onEnroll, isEnrolled }) {
   if (!course) return null;
@@ -19,7 +20,7 @@ export function CourseDetailModal({ course, onClose, onEnroll, isEnrolled }) {
         {/* Cover Header */}
         <div className="relative h-56 overflow-hidden bg-slate-100">
           <img
-            src={course.image}
+            src={assetUrl(course.image)}
             alt={course.title}
             className="w-full h-full object-cover"
           />

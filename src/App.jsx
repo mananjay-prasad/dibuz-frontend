@@ -14,6 +14,7 @@ import { InternshipSection } from './components/InternshipSection';
 import { HomeSections } from './components/HomeSections';
 
 import { supabase } from './lib/supabase';
+import { assetUrl } from './lib/assetUrl';
 import {
   INITIAL_COMPANY_INFO,
   INITIAL_COURSES,
@@ -631,7 +632,7 @@ export default function App() {
                         <p className="text-xs text-slate-600 italic leading-relaxed font-normal">"{item.quote}"</p>
                         
                         <div className="mt-6 pt-4 border-t border-slate-100 flex items-center gap-3">
-                          <img src={item.image} alt={item.name} className="w-10 h-10 rounded-full object-cover border border-sky-200" />
+                          <img src={assetUrl(item.image)} alt={item.name} className="w-10 h-10 rounded-full object-cover border border-sky-200" />
                           <div>
                             <p className="text-xs font-bold text-slate-900">{item.name}</p>
                             <p className="text-[10px] text-slate-500">{item.role}</p>

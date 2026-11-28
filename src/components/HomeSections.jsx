@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldCheck, Building2, Sparkles, GraduationCap, Briefcase, Code, Rocket, Users, Target, Clock, ArrowRight } from 'lucide-react';
+import { assetUrl } from '../lib/assetUrl';
 
 export function HomeSections({ companyInfo, setActiveTab, currentUser, onOpenAuthModal, internships = [], faqs = [], onEnrollCourse }) {
   const [openFaq, setOpenFaq] = useState(0);
@@ -164,7 +165,7 @@ export function HomeSections({ companyInfo, setActiveTab, currentUser, onOpenAut
                 <div>
                   <div className="relative h-40 w-full overflow-hidden bg-slate-100">
                     <img
-                      src={item.image || getImage(item.title)}
+                      src={assetUrl(item.image || getImage(item.title))}
                       alt={item.title}
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
