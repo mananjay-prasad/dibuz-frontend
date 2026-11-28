@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { CourseExplorer } from './components/CourseExplorer';
@@ -13,19 +13,42 @@ import { Footer } from './components/Footer';
 import { InternshipSection } from './components/InternshipSection';
 import { HomeSections } from './components/HomeSections';
 
-import { supabase, SUPABASE_SQL_SETUP } from './lib/supabase';
+import { supabase } from './lib/supabase';
 import {
   INITIAL_COMPANY_INFO,
   INITIAL_COURSES,
-  INITIAL_VERIFIED_CERTIFICATES,
-  INITIAL_USERS,
-  INITIAL_TRANSACTIONS,
   INITIAL_INTERNSHIPS,
   TESTIMONIALS
 } from './data/mockData';
 
+const profileToUser = (profile, authUser) => ({
+  id: profile?.id ?? authUser?.id,
+  authUserId: authUser?.id,
+  name: profile?.name || authUser?.user_metadata?.name || authUser?.email?.split('@')[0] || 'Student',
+  email: authUser?.email || profile?.email,
+  phone: profile?.phone || authUser?.user_metadata?.phone || '',
+  role: profile?.role === 'admin' && authUser?.app_metadata?.role === 'admin' ? 'admin' : 'student',
+  joinedDate: profile?.joined_date,
+  collegeRegNo: profile?.college_reg_no,
+  collegeName: profile?.college_name,
+  course: profile?.course,
+  branch: profile?.branch,
+  profileImage: profile?.profile_image,
+  enrolledCourses: profile?.enrolled_courses || [],
+  certificates: profile?.certificates || []
+});
+
+const normalizeCertificate = certificate => ({
+  ...certificate,
+  certificateId: String(certificate.certificate_id || certificate.certificateId || '').trim().toUpperCase(),
+  studentName: certificate.student_name || certificate.studentName,
+  courseTitle: certificate.course_title || certificate.courseTitle,
+  completionDate: certificate.completion_date || certificate.completionDate,
+  mcaCin: certificate.mca_cin || certificate.mcaCin
+});
+
 export default function App() {
-  const [companyInfo, setCompanyInfo] = useState(() => {
+  const [companyInfo] = useState(() => {
     try {
       const saved = localStorage.getItem('dibuzz_company');
       if (saved) {
@@ -35,7 +58,7 @@ export default function App() {
         }
       }
       return INITIAL_COMPANY_INFO;
-    } catch (e) {
+    } catch {
       return INITIAL_COMPANY_INFO;
     }
   });
@@ -44,7 +67,7 @@ export default function App() {
     try {
       const saved = localStorage.getItem('dibuzz_courses');
       return saved ? JSON.parse(saved) : INITIAL_COURSES;
-    } catch (e) {
+    } catch {
       return INITIAL_COURSES;
     }
   });
@@ -58,55 +81,39 @@ export default function App() {
         if (Array.isArray(parsed) && parsed.length > 0) return parsed;
       }
       return INITIAL_INTERNSHIPS;
-    } catch (e) {
+    } catch {
       return INITIAL_INTERNSHIPS;
     }
   });
 
-  const [users, setUsers] = useState(() => {
-    try {
-      localStorage.removeItem('dibuzz_users');
-      return INITIAL_USERS;
-    } catch (e) {
-      return INITIAL_USERS;
-    }
-  });
+  const [users, setUsers] = useState([]);
 
   const [verifiedCertificates, setVerifiedCertificates] = useState(() => {
     try {
       const saved = localStorage.getItem('dibuzz_certs');
-      return saved ? JSON.parse(saved) : INITIAL_VERIFIED_CERTIFICATES;
-    } catch (e) {
-      return INITIAL_VERIFIED_CERTIFICATES;
+      const parsed = saved ? JSON.parse(saved) : [];
+      const records = Array.isArray(parsed) ? parsed : Object.values(parsed || {});
+      return Object.fromEntries(records.map(row => {
+        const certificate = normalizeCertificate(row);
+        return [certificate.certificateId, certificate];
+      }).filter(([id]) => id));
+    } catch {
+      return {};
     }
   });
 
-  const [transactions, setTransactions] = useState(() => {
-    try {
-      localStorage.removeItem('dibuzz_txns');
-      return [];
-    } catch (e) {
-      return [];
-    }
-  });
+  const [transactions, setTransactions] = useState([]);
 
   const [faqs, setFaqs] = useState(() => {
     try {
       const saved = localStorage.getItem('dibuzz_faqs');
       return saved ? JSON.parse(saved) : [];
-    } catch (e) {
+    } catch {
       return [];
     }
   });
 
-  const [currentUser, setCurrentUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('dibuzz_current_user');
-      return saved ? JSON.parse(saved) : INITIAL_USERS[0];
-    } catch (e) {
-      return INITIAL_USERS[0];
-    }
-  });
+  const [currentUser, setCurrentUser] = useState(null);
 
   const [dbStatus, setDbStatus] = useState('CONNECTING'); // 'CONNECTED' | 'FALLBACK'
 
@@ -118,11 +125,15 @@ export default function App() {
   // Modals state
   const [detailCourse, setDetailCourse] = useState(null);
   const [paymentCourse, setPaymentCourse] = useState(null);
+  const [certificateSearchId, setCertificateSearchId] = useState('');
   const [authModal, setAuthModal] = useState({ isOpen: false, mode: 'login' });
-  const [showSqlModal, setShowSqlModal] = useState(false);
 
   // History & Navigation State Management (Fixes Browser & Mobile Back Button)
   const handleTabChange = (tabName) => {
+    if (tabName === 'admin' && currentUser?.role !== 'admin') {
+      setAuthModal({ isOpen: true, mode: 'admin' });
+      return;
+    }
     if (activeTab !== tabName) {
       window.history.pushState({ tab: tabName }, '', `#${tabName}`);
       setActiveTab(tabName);
@@ -136,16 +147,14 @@ export default function App() {
     setDetailCourse(course);
   };
 
+  const handleViewCertificate = (certificateId) => {
+    setCertificateSearchId(String(certificateId).trim().toUpperCase());
+    handleTabChange('verify');
+  };
+
   const handleOpenAuthModal = (mode = 'login') => {
     window.history.pushState({ tab: activeTab, modal: 'auth', mode }, '', `#auth-${mode}`);
     setAuthModal({ isOpen: true, mode });
-  };
-
-  const handleOpenPaymentModal = (course) => {
-    if (course) {
-      window.history.pushState({ tab: activeTab, modal: 'payment', courseId: course.id }, '', `#payment-${course.id}`);
-    }
-    setPaymentCourse(course);
   };
 
   const handleToggleMobileMenu = (isOpen) => {
@@ -192,9 +201,51 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState);
   }, [authModal.isOpen, paymentCourse, detailCourse, mobileMenuOpen]);
 
+  useEffect(() => {
+    if (activeTab === 'admin' && currentUser?.role !== 'admin') {
+      setActiveTab('home');
+      setAuthModal({ isOpen: true, mode: 'admin' });
+    }
+  }, [activeTab, currentUser?.role]);
+
   const fetchData = async () => {
+    let session;
     try {
-      const { data: dbCourses } = await supabase.from('courses').select('*').order('id', { ascending: false });
+      const { data, error } = await supabase.auth.getSession();
+      if (error) throw error;
+      session = data.session;
+    } catch (error) {
+      console.error('Could not read Supabase session:', error);
+      setDbStatus('FALLBACK');
+      return false;
+    }
+    const isAdmin = session?.user?.app_metadata?.role === 'admin';
+    let queries;
+    try {
+      queries = await Promise.all([
+      supabase.from('courses').select('*').order('id', { ascending: false }),
+      supabase.from('internships').select('*').order('id', { ascending: false }),
+      supabase.from('faqs').select('*').order('id', { ascending: false }),
+      supabase.from('certificates').select('*').order('created_at', { ascending: false }),
+      session ? supabase.from('transactions').select('*').order('created_at', { ascending: false }) : Promise.resolve({ data: [], error: null }),
+      isAdmin
+        ? supabase.from('profiles').select('*').order('id', { ascending: false })
+        : session
+          ? supabase.from('profiles').select('*').eq('email', session.user.email).limit(1)
+          : Promise.resolve({ data: [], error: null })
+      ]);
+    } catch (err) {
+      console.error('Supabase request failed:', err);
+      setDbStatus('FALLBACK');
+      return false;
+    }
+    const [coursesResult, internshipsResult, faqsResult, certificatesResult, transactionsResult, profilesResult] = queries;
+    const results = [coursesResult, internshipsResult, faqsResult, certificatesResult, transactionsResult, profilesResult];
+    const hasErrors = results.some(result => result.error);
+    for (const result of results) if (result.error) console.error('Supabase data fetch failed:', result.error);
+
+    try {
+      const dbCourses = coursesResult.data;
       if (dbCourses) {
         setCourses(dbCourses.map(c => ({
           ...c,
@@ -207,7 +258,7 @@ export default function App() {
         })));
       }
 
-      const { data: dbInts } = await supabase.from('internships').select('*').order('id', { ascending: false });
+      const dbInts = internshipsResult.data;
       if (dbInts) setInternships(dbInts.map(i => ({
         id: i.id,
         title: i.title,
@@ -224,13 +275,13 @@ export default function App() {
         lastDateToApply: i.last_date || i.lastDateToApply || '2026'
       })));
 
-      const { data: dbProfiles } = await supabase.from('profiles').select('*').order('id', { ascending: false });
+      const dbProfiles = profilesResult.data;
       if (dbProfiles) setUsers(dbProfiles.map(p => ({
         id: p.id,
+        authUserId: p.auth_user_id,
         name: p.name,
         email: p.email,
         phone: p.phone,
-        password: p.password,
         role: p.role || 'student',
         joinedDate: p.joined_date || p.joinedDate || 'Jan 01, 2025',
         enrolledCourses: p.enrolled_courses || [],
@@ -238,18 +289,37 @@ export default function App() {
         profileImage: p.profile_image || p.profileImage || null
       })));
       
-      const { data: dbFaqs } = await supabase.from('faqs').select('*').order('id', { ascending: false });
+      const dbFaqs = faqsResult.data;
       if (dbFaqs) setFaqs(dbFaqs);
+      if (transactionsResult.data) setTransactions(transactionsResult.data.map(t => ({
+        id: t.id,
+        userName: t.user_name,
+        userEmail: t.user_email,
+        courseTitle: t.course_title,
+        amount: Number(t.amount),
+        method: t.method,
+        status: t.status,
+        date: t.created_at
+      })));
+      if (certificatesResult.data) {
+        const records = certificatesResult.data.map(normalizeCertificate);
+        setVerifiedCertificates(Object.fromEntries(records.filter(certificate => certificate.certificateId).map(certificate => [certificate.certificateId, certificate])));
+      }
 
-      setDbStatus('CONNECTED');
+      setDbStatus(hasErrors ? 'FALLBACK' : 'CONNECTED');
+      return !hasErrors;
     } catch (err) {
       console.warn('Supabase fetch error:', err);
       setDbStatus('FALLBACK');
+      return false;
     }
   };
 
   // 1. Fetch live data from Supabase Cloud DB on load
   useEffect(() => {
+    localStorage.removeItem('dibuzz_users');
+    localStorage.removeItem('dibuzz_current_user');
+    localStorage.removeItem('dibuzz_txns');
     fetchData();
 
     // Setup Realtime Subscriptions
@@ -258,7 +328,11 @@ export default function App() {
           .on('postgres_changes', { event: '*', schema: 'public', table: 'courses' }, () => fetchData())
           .on('postgres_changes', { event: '*', schema: 'public', table: 'profiles' }, () => fetchData())
           .on('postgres_changes', { event: '*', schema: 'public', table: 'faqs' }, () => fetchData())
-          .subscribe();
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'transactions' }, () => fetchData())
+          .on('postgres_changes', { event: '*', schema: 'public', table: 'certificates' }, () => fetchData())
+          .subscribe((status) => {
+            if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setDbStatus('FALLBACK');
+          });
 
         return () => {
           supabase.removeChannel(channel);
@@ -279,143 +353,158 @@ export default function App() {
   }, [internships]);
 
   useEffect(() => {
-    localStorage.setItem('dibuzz_users', JSON.stringify(users));
-  }, [users]);
-
-  useEffect(() => {
     localStorage.setItem('dibuzz_certs', JSON.stringify(verifiedCertificates));
   }, [verifiedCertificates]);
-
-  useEffect(() => {
-    localStorage.setItem('dibuzz_txns', JSON.stringify(transactions));
-  }, [transactions]);
 
   useEffect(() => {
     localStorage.setItem('dibuzz_faqs', JSON.stringify(faqs));
   }, [faqs]);
 
   useEffect(() => {
-    localStorage.setItem('dibuzz_current_user', JSON.stringify(currentUser));
-  }, [currentUser]);
+    let active = true;
+    const restoreSession = async () => {
+      const { data: { session }, error } = await supabase.auth.getSession();
+      if (error) console.error('Could not restore Supabase session:', error);
+      if (!active || !session?.user) return;
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles').select('*').eq('email', session.user.email).maybeSingle();
+      if (profileError) console.error('Could not load account profile:', profileError);
+      if (!active) return;
+      const user = profileToUser(profile, session.user);
+      if (!profile) {
+        await supabase.auth.signOut();
+        return;
+      }
+      setCurrentUser(user);
+      setActiveTab(user.role === 'admin' ? 'admin' : 'dashboard');
+      await fetchData();
+    };
+    restoreSession();
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session) {
+        setCurrentUser(null);
+        setActiveTab('home');
+      } else if (event === 'SIGNED_IN') {
+        window.setTimeout(async () => {
+          const { data: profile, error } = await supabase
+            .from('profiles').select('*').eq('email', session.user.email).maybeSingle();
+          if (error) console.error('Could not load account profile:', error);
+          if (!active) return;
+          const { data: { session: currentSession } } = await supabase.auth.getSession();
+          if (currentSession?.access_token !== session.access_token) return;
+          const user = profileToUser(profile, session.user);
+          if (!profile) {
+            await supabase.auth.signOut();
+            return;
+          }
+          setCurrentUser(user);
+          setActiveTab(user.role === 'admin' ? 'admin' : 'dashboard');
+          await fetchData();
+        }, 0);
+      }
+    });
+    return () => {
+      active = false;
+      subscription.unsubscribe();
+    };
+  }, []);
 
   // Auth Handlers
-  const handleLogin = async (email, password) => {
+  const handleLogin = async (email, password, expectedRole = 'student') => {
     const cleanEmail = email.trim().toLowerCase();
-    const cleanPass = password.trim();
-
     try {
-      // 1. Try DB first
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('email', cleanEmail)
-        .eq('password', cleanPass);
-        
-      if (!error && data && data.length > 0) {
-        const found = {
-          id: data[0].id,
-          name: data[0].name,
-          email: data[0].email,
-          phone: data[0].phone,
-          password: data[0].password,
-          role: data[0].role || 'student',
-          joinedDate: data[0].joined_date,
-          collegeRegNo: data[0].college_reg_no,
-          collegeName: data[0].college_name,
-          course: data[0].course,
-          branch: data[0].branch,
-          profileImage: data[0].profile_image,
-          enrolledCourses: data[0].enrolled_courses || [],
-          certificates: data[0].certificates || []
-        };
-        
-        setCurrentUser(found);
-        setAuthModal({ isOpen: false, mode: 'login' });
-        setActiveTab(found.role === 'admin' ? 'admin' : 'dashboard');
-        
-        // Ensure user is in local users state if not admin
-        if (!users.find(u => u.email === found.email)) {
-          setUsers(prev => [found, ...prev]);
-        }
-        return true;
+      const { data, error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
+      if (error || !data.user) return { error: error?.message || 'Authentication failed.' };
+      const { data: profile, error: profileError } = await supabase
+        .from('profiles').select('*').eq('email', cleanEmail).maybeSingle();
+      if (profileError) console.error('Could not load account profile:', profileError);
+      if (profileError || !profile) {
+        await supabase.auth.signOut();
+        return { error: 'Your account profile is missing. Apply the Supabase setup SQL and try again.' };
       }
-    } catch (err) {
-      console.error('Supabase login check failed:', err);
-    }
-
-    // 2. Check users in current state (fallback)
-    let found = users.find(
-      u => u.email.toLowerCase() === cleanEmail && u.password === cleanPass
-    );
-
-    // 3. Fallback check in INITIAL_USERS list
-    if (!found) {
-      found = INITIAL_USERS.find(
-        u => u.email.toLowerCase() === cleanEmail && u.password === cleanPass
-      );
-      if (found) {
-        setUsers(prev => [found, ...prev.filter(x => x.email.toLowerCase() !== cleanEmail)]);
+      const found = profileToUser(profile, data.user);
+      if (found.role !== expectedRole) {
+        await supabase.auth.signOut();
+        return { error: expectedRole === 'admin'
+          ? 'This account is not set up as an admin. Use Student Login or contact the site administrator.'
+          : 'This is an admin account. Please use Admin Login.' };
       }
-    }
-
-    if (found) {
       setCurrentUser(found);
       setAuthModal({ isOpen: false, mode: 'login' });
-      if (found.role === 'admin') {
-        setActiveTab('admin');
-      } else {
-        setActiveTab('dashboard');
-      }
+      setActiveTab(found.role === 'admin' ? 'admin' : 'dashboard');
+      setUsers(prev => prev.some(user => user.email === found.email) ? prev : [found, ...prev]);
+      void fetchData();
       return true;
+    } catch (err) {
+      console.error('Supabase sign in failed:', err);
+      return { error: 'Could not connect to Supabase. Please try again.' };
     }
-    return false;
   };
 
   const handleRegister = async (userData) => {
-    const newUser = {
-      id: Date.now(),
-      name: userData.name,
-      email: userData.email,
-      password: userData.password,
-      phone: userData.phone,
-      role: 'student',
-      joinedDate: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-      collegeRegNo: userData.collegeRegNo,
-      collegeName: userData.collegeName,
-      course: userData.course,
-      branch: userData.branch,
-      profileImage: userData.profileImage,
-      enrolledCourses: [],
-      certificates: []
-    };
-
-    setUsers([newUser, ...users]);
-    setCurrentUser(newUser);
-    setAuthModal({ isOpen: false, mode: 'login' });
-    setActiveTab('dashboard');
-
     try {
-      await supabase.from('profiles').insert([{
-        name: newUser.name,
-        email: newUser.email,
-        password: newUser.password,
-        phone: newUser.phone,
+      const { data, error } = await supabase.auth.signUp({
+        email: userData.email,
+        password: userData.password,
+        options: { data: {
+          name: userData.name,
+          phone: userData.phone,
+          collegeRegNo: userData.collegeRegNo,
+          collegeName: userData.collegeName,
+          course: userData.course,
+          branch: userData.branch
+        } }
+      });
+      if (error) throw error;
+      if (!data.user) throw new Error('Supabase did not return a new user.');
+
+      const fallbackProfile = {
+        name: userData.name,
+        email: userData.email,
+        phone: userData.phone,
         role: 'student',
-        joined_date: newUser.joinedDate,
-        college_reg_no: newUser.collegeRegNo,
-        college_name: newUser.collegeName,
-        course: newUser.course,
-        branch: newUser.branch,
-        profile_image: newUser.profileImage,
+        joined_date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+        college_reg_no: userData.collegeRegNo,
+        college_name: userData.collegeName,
+        course: userData.course,
+        branch: userData.branch,
         enrolled_courses: [],
         certificates: []
-      }]);
+      };
+
+      if (!data.session) {
+        // Older projects lack the Auth profile trigger; the secure migration creates this row automatically.
+        await supabase.from('profiles').insert(fallbackProfile);
+        return { success: true, message: 'Account created. Check your email to confirm it, then sign in.' };
+      }
+
+      let { data: profile, error: profileError } = await supabase
+        .from('profiles').select('*').eq('email', userData.email).maybeSingle();
+      if (profileError) throw profileError;
+      if (!profile) {
+        const { error: insertError } = await supabase.from('profiles').insert(fallbackProfile);
+        if (insertError) throw insertError;
+        const result = await supabase.from('profiles').select('*').eq('email', userData.email).single();
+        profile = result.data;
+        profileError = result.error;
+      }
+      if (profileError) throw profileError;
+      const newUser = profileToUser(profile, data.user);
+      setUsers(prev => [newUser, ...prev.filter(user => user.email !== newUser.email)]);
+      setCurrentUser(newUser);
+      setAuthModal({ isOpen: false, mode: 'login' });
+      setActiveTab('dashboard');
+      void fetchData();
+      return { success: true };
     } catch (err) {
-      console.log('Supabase sync insert profile err:', err);
+      console.error('Supabase sign up failed:', err);
+      return { error: err };
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) console.error('Supabase sign out failed:', error);
     setCurrentUser(null);
     setActiveTab('home');
   };
@@ -430,224 +519,48 @@ export default function App() {
   };
 
   const handlePaymentSuccess = async (courseId, receiptData) => {
+    if (!currentUser?.email) throw new Error('Sign in again before enrolling in a course.');
     const updatedUser = {
       ...currentUser,
       enrolledCourses: Array.from(new Set([...(currentUser.enrolledCourses || []), courseId]))
     };
-    setCurrentUser(updatedUser);
-    setUsers(users.map(u => u.id === updatedUser.id ? updatedUser : u));
-
-    setCourses(courses.map(c => c.id === courseId ? { ...c, studentsCount: c.studentsCount + 1 } : c));
 
     const newTxn = {
       id: receiptData.txnId,
       userName: receiptData.studentName,
-      userEmail: receiptData.studentEmail,
+      userEmail: currentUser.email,
       courseTitle: receiptData.courseTitle,
       amount: receiptData.amount,
       method: receiptData.method,
       status: 'SUCCESS',
       date: receiptData.date
     };
-    setTransactions([newTxn, ...transactions]);
+    const previousEnrollments = currentUser.enrolledCourses || [];
+    const { data: updatedProfile, error: profileError } = await supabase.from('profiles')
+      .update({ enrolled_courses: updatedUser.enrolledCourses })
+      .eq('email', currentUser.email)
+      .select('id')
+      .maybeSingle();
+    if (profileError || !updatedProfile) throw new Error(`Could not save your enrollment: ${profileError?.message || 'Your profile was not found.'}`);
 
-    try {
-      await supabase.from('transactions').insert([{
-        id: newTxn.id,
-        user_name: newTxn.userName,
-        user_email: newTxn.userEmail,
-        course_title: newTxn.courseTitle,
-        amount: newTxn.amount,
-        method: newTxn.method,
-        status: 'SUCCESS'
-      }]);
-
-      await supabase.from('profiles').update({
-        enrolled_courses: updatedUser.enrolledCourses
-      }).eq('email', updatedUser.email);
-
-    } catch (err) {
-      console.log('Supabase txn sync err:', err);
-    }
-  };
-
-  // Admin Course Handlers
-  const handleAddCourse = async (newCourseObj) => {
-    try {
-      const payload = {
-        title: newCourseObj.title,
-        category: newCourseObj.category,
-        badge: newCourseObj.badge || 'New',
-        level: newCourseObj.level || 'All Levels',
-        duration: newCourseObj.duration || '12 Weeks',
-        rating: Number(newCourseObj.rating || 5.0),
-        reviews_count: Number(newCourseObj.reviewsCount || 1),
-        students_count: Number(newCourseObj.studentsCount || 0),
-        original_price: Number(newCourseObj.originalPrice || 19999),
-        price: Number(newCourseObj.price || 12999),
-        image: newCourseObj.image,
-        description: newCourseObj.description,
-        highlights: newCourseObj.highlights || [],
-        syllabus: newCourseObj.syllabus || []
-      };
-
-      const { data: inserted, error } = await supabase
-        .from('courses')
-        .insert([payload])
-        .select();
-
-      if (error) {
-        console.error('Supabase Add Course Error:', error);
-        alert(`⚠️ Supabase Cloud DB Notice: ${error.message}`);
-      } else if (inserted && inserted.length > 0) {
-        const added = { ...newCourseObj, id: inserted[0].id };
-        setCourses([added, ...courses]);
-        alert('✅ Course Published & Saved Live to Supabase Cloud DB!');
-        return;
-      }
-    } catch (err) {
-      console.error('Supabase add course catch:', err);
+    const { error: transactionError } = await supabase.from('transactions').insert([{
+      id: newTxn.id,
+      user_name: newTxn.userName,
+      user_email: newTxn.userEmail,
+      course_title: newTxn.courseTitle,
+      amount: newTxn.amount,
+      method: newTxn.method,
+      status: newTxn.status
+    }]);
+    if (transactionError) {
+      await supabase.from('profiles').update({ enrolled_courses: previousEnrollments }).eq('email', currentUser.email);
+      throw new Error(`Enrollment was not completed because its record could not be saved: ${transactionError.message}`);
     }
 
-    setCourses([newCourseObj, ...courses]);
-  };
-
-  const handleDeleteCourse = async (courseId) => {
-    setCourses(prev => prev.filter(c => Number(c.id) !== Number(courseId)));
-
-    try {
-      const { error } = await supabase
-        .from('courses')
-        .delete()
-        .eq('id', Number(courseId));
-
-      if (error) {
-        console.error('Supabase Delete Course Error:', error);
-        alert(`⚠️ Supabase Delete Notice: ${error.message}`);
-      } else {
-        alert('🗑️ Course Deleted from Website & Supabase Cloud DB!');
-      }
-    } catch (err) {
-      console.error('Supabase delete course catch:', err);
-    }
-  };
-
-  const handleUpdateCourse = async (updatedCourseObj) => {
-    setCourses(prev => prev.map(c => Number(c.id) === Number(updatedCourseObj.id) ? { ...c, ...updatedCourseObj } : c));
-
-    try {
-      const payload = {
-        title: updatedCourseObj.title,
-        category: updatedCourseObj.category,
-        badge: updatedCourseObj.badge || 'New',
-        level: updatedCourseObj.level || 'All Levels',
-        duration: updatedCourseObj.duration || '12 Weeks',
-        price: Number(updatedCourseObj.price),
-        original_price: Number(updatedCourseObj.originalPrice),
-        image: updatedCourseObj.image,
-        description: updatedCourseObj.description
-      };
-
-      const { error } = await supabase
-        .from('courses')
-        .update(payload)
-        .eq('id', Number(updatedCourseObj.id));
-
-      if (error) {
-        console.error('Supabase Update Course Error:', error);
-        alert(`⚠️ Supabase Update Notice: ${error.message}`);
-      } else {
-        alert('✏️ Course Details Updated Live on Website & Supabase Cloud DB!');
-      }
-    } catch (err) {
-      console.error('Supabase update course catch:', err);
-    }
-  };
-
-  // Admin Internship Handlers
-  const handleAddInternship = async (newIntObj) => {
-    setInternships(prev => [newIntObj, ...prev]);
-
-    try {
-      const payload = {
-        title: newIntObj.title,
-        company: newIntObj.company,
-        type: newIntObj.type,
-        stipend: newIntObj.stipend,
-        mode: newIntObj.mode,
-        duration: newIntObj.duration,
-        openings: Number(newIntObj.openings || 5),
-        badge: newIntObj.badge,
-        skills: newIntObj.skills || [],
-        description: newIntObj.description,
-        last_date: newIntObj.lastDateToApply
-      };
-
-      const { data: inserted, error } = await supabase.from('internships').insert([payload]).select();
-      if (error) {
-        console.error('Supabase Add Internship Error:', error);
-      } else if (inserted && inserted.length > 0) {
-        alert('✅ Internship Role Published & Saved to Supabase Cloud DB!');
-        return;
-      }
-    } catch (err) {
-      console.error('Supabase add int catch:', err);
-    }
-    alert('✅ Internship Role Added to Website!');
-  };
-
-  const handleUpdateInternship = async (updatedIntObj) => {
-    setInternships(prev => prev.map(i => Number(i.id) === Number(updatedIntObj.id) ? { ...i, ...updatedIntObj } : i));
-
-    try {
-      const payload = {
-        title: updatedIntObj.title,
-        company: updatedIntObj.company,
-        type: updatedIntObj.type,
-        stipend: updatedIntObj.stipend,
-        mode: updatedIntObj.mode,
-        duration: updatedIntObj.duration,
-        openings: Number(updatedIntObj.openings),
-        badge: updatedIntObj.badge,
-        skills: updatedIntObj.skills,
-        description: updatedIntObj.description,
-        last_date: updatedIntObj.lastDateToApply
-      };
-
-      const { error } = await supabase.from('internships').update(payload).eq('id', Number(updatedIntObj.id));
-      if (error) {
-        console.error('Supabase Update Internship Error:', error);
-      } else {
-        alert('✏️ Internship Details Updated Live!');
-      }
-    } catch (err) {
-      console.error('Supabase update int catch:', err);
-    }
-  };
-
-  const handleDeleteInternship = async (intId) => {
-    setInternships(prev => prev.filter(i => Number(i.id) !== Number(intId)));
-
-    try {
-      const { error } = await supabase.from('internships').delete().eq('id', Number(intId));
-      if (error) {
-        console.error('Supabase Delete Internship Error:', error);
-      } else {
-        alert('🗑️ Internship Deleted from Website & Supabase Cloud DB!');
-      }
-    } catch (err) {
-      console.error('Supabase delete int catch:', err);
-    }
-  };
-
-  const handleResetRevenue = async () => {
-    setTransactions([]);
-    localStorage.removeItem('dibuzz_txns');
-    try {
-      await supabase.from('transactions').delete().neq('id', '0');
-    } catch (e) {
-      console.error('Supabase clear transactions catch:', e);
-    }
+    setCurrentUser(updatedUser);
+    setTransactions(previous => [newTxn, ...previous]);
+    await fetchData();
+    return true;
   };
 
   const userEnrolledIds = currentUser?.enrolledCourses || [];
@@ -757,7 +670,7 @@ export default function App() {
         )}
 
         {activeTab === 'verify' && (
-          <CertificateVerifier verifiedCertificates={verifiedCertificates} />
+          <CertificateVerifier verifiedCertificates={verifiedCertificates} initialSearchId={certificateSearchId} />
         )}
 
         {activeTab === 'about' && (
@@ -769,40 +682,28 @@ export default function App() {
             currentUser={currentUser}
             courses={courses}
             internships={internships}
-            userTransactions={transactions.filter(t => t.userEmail === currentUser?.email)}
+            userTransactions={transactions.filter(t => t.userEmail?.toLowerCase() === currentUser?.email?.toLowerCase())}
             verifiedCertificates={verifiedCertificates}
-            setActiveTab={handleTabChange}
             companyInfo={companyInfo}
             onSelectCourse={handleSelectCourse}
             onEnrollCourse={handleEnrollTrigger}
             userEnrolledIds={userEnrolledIds}
-            onOpenAuthModal={handleOpenAuthModal}
+            onViewCertificate={handleViewCertificate}
+            onRefresh={fetchData}
+            dbStatus={dbStatus}
           />
         )}
 
-        {activeTab === 'admin' && (
+        {activeTab === 'admin' && currentUser?.role === 'admin' && (
           <AdminDashboard
             courses={courses}
-            setCourses={setCourses}
-            onAddCourse={handleAddCourse}
-            onDeleteCourse={handleDeleteCourse}
-            onUpdateCourse={handleUpdateCourse}
             internships={internships}
-            setInternships={setInternships}
-            onAddInternship={handleAddInternship}
-            onDeleteInternship={handleDeleteInternship}
-            onUpdateInternship={handleUpdateInternship}
             users={users}
-            setUsers={setUsers}
             transactions={transactions}
-            setTransactions={setTransactions}
-            onResetRevenue={handleResetRevenue}
             companyInfo={companyInfo}
-            setCompanyInfo={setCompanyInfo}
-            verifiedCertificates={verifiedCertificates}
-            setVerifiedCertificates={setVerifiedCertificates}
             faqs={faqs}
-            setFaqs={setFaqs}
+            refreshData={fetchData}
+            dbStatus={dbStatus}
           />
         )}
       </main>

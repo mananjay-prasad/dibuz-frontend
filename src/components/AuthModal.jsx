@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { X, User, Lock, Mail, Phone, ShieldCheck, ArrowRight, Building, Hash, BookOpen, GraduationCap, Image as ImageIcon, Eye, EyeOff } from 'lucide-react';
+import { X, User, Lock, Mail, Phone, ArrowRight, Building, Hash, BookOpen, GraduationCap, Image as ImageIcon, Eye, EyeOff } from 'lucide-react';
 import { Logo } from './Logo';
-import { supabase } from '../lib/supabase';
 
 export function AuthModal({ initialMode = 'login', onClose, onLoginSuccess, onRegisterSuccess }) {
   const [mode, setMode] = useState(initialMode);
@@ -16,6 +15,7 @@ export function AuthModal({ initialMode = 'login', onClose, onLoginSuccess, onRe
   const [branch, setBranch] = useState('');
   const [profileImage, setProfileImage] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -32,22 +32,24 @@ export function AuthModal({ initialMode = 'login', onClose, onLoginSuccess, onRe
   const handleLogin = async (e) => {
     e?.preventDefault();
     setErrorMsg('');
+    setSuccessMsg('');
     if (!email || !password) {
       setErrorMsg('Please enter both email and password.');
       return;
     }
 
     setIsSubmitting(true);
-    const success = await onLoginSuccess(email, password);
+    const result = await onLoginSuccess(email, password, mode === 'admin' ? 'admin' : 'student');
     setIsSubmitting(false);
-    if (!success) {
-      setErrorMsg('Invalid email or password credentials. Please check and try again!');
+    if (result !== true) {
+      setErrorMsg(result?.error || 'Invalid email or password. Please check your credentials and try again.');
     }
   };
 
   const handleRegister = async (e) => {
     e?.preventDefault();
     setErrorMsg('');
+    setSuccessMsg('');
     
     if (!name || !email || !password || !phone || !collegeName || !course || !branch || !collegeRegNo) {
       setErrorMsg('Please complete all required fields.');
@@ -68,29 +70,9 @@ export function AuthModal({ initialMode = 'login', onClose, onLoginSuccess, onRe
     setIsSubmitting(true);
 
     try {
-      const { data: existingProfiles, error: checkError } = await supabase
-        .from('profiles')
-        .select('email, phone')
-        .or(`email.eq.${email},phone.eq.${phone}`);
-
-      if (checkError) {
-        throw checkError;
-      }
-
-      if (existingProfiles && existingProfiles.length > 0) {
-        const match = existingProfiles[0];
-        if (match.email === email) {
-          setErrorMsg('Email is already registered. Please sign in instead.');
-        } else {
-          setErrorMsg('Phone number is already registered.');
-        }
-        setIsSubmitting(false);
-        return;
-      }
-
-      onRegisterSuccess({
+      const result = await onRegisterSuccess({
         name,
-        email,
+        email: email.trim().toLowerCase(),
         password,
         phone,
         collegeRegNo,
@@ -100,18 +82,14 @@ export function AuthModal({ initialMode = 'login', onClose, onLoginSuccess, onRe
         profileImage,
         role: 'student'
       });
+      if (result?.error) throw result.error;
+      if (result?.message) setSuccessMsg(result.message);
     } catch (err) {
-      setErrorMsg('Error connecting to database. Please try again.');
+      setErrorMsg(err?.message || 'Could not create your account. Please try again.');
       console.error(err);
     }
     
     setIsSubmitting(false);
-  };
-
-  const quickPrimaryAdmin = () => {
-    setEmail('mananjayprasad7@gmail.com');
-    setPassword('Mananjay@2006');
-    onLoginSuccess('mananjayprasad7@gmail.com', 'Mananjay@2006');
   };
 
   return (
@@ -132,26 +110,33 @@ export function AuthModal({ initialMode = 'login', onClose, onLoginSuccess, onRe
             <Logo size="normal" />
           </div>
           <h2 className="text-xl font-black text-slate-900 font-heading">
-            {mode === 'login' ? 'Sign In to DIBUZZ Portal' : 'Create Student Account'}
+            {mode === 'register' ? 'Create Student Account' : mode === 'admin' ? 'Admin Sign In' : 'Student Sign In'}
           </h2>
           <p className="text-xs text-slate-500 mt-1 font-semibold">
-            {mode === 'login' ? 'Access your enrolled courses, certificates & admin master controls' : 'Join thousands of learners building careers with DIBUZZ'}
+            {mode === 'register' ? 'Join thousands of learners building careers with DIBUZZ' : mode === 'admin' ? 'Sign in with your authorized admin account' : 'Access your enrolled courses and certificates'}
           </p>
         </div>
 
         {/* Switcher */}
-        <div className="flex rounded-xl bg-slate-100 p-1 border border-slate-200 mb-6">
+        <div className="grid grid-cols-3 rounded-xl bg-slate-100 p-1 border border-slate-200 mb-6">
           <button
             type="button"
-            onClick={() => { setMode('login'); setErrorMsg(''); setEmail(''); setPassword(''); setName(''); setPhone(''); }}
-            className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${mode === 'login' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+            onClick={() => { setMode('login'); setErrorMsg(''); setSuccessMsg(''); setEmail(''); setPassword(''); setName(''); setPhone(''); }}
+            className={`py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${mode === 'login' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
           >
-            Sign In
+            Student Login
           </button>
           <button
             type="button"
-            onClick={() => { setMode('register'); setErrorMsg(''); setEmail(''); setPassword(''); }}
-            className={`flex-1 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${mode === 'register' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+            onClick={() => { setMode('admin'); setErrorMsg(''); setSuccessMsg(''); setEmail(''); setPassword(''); }}
+            className={`py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${mode === 'admin' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
+          >
+            Admin Login
+          </button>
+          <button
+            type="button"
+            onClick={() => { setMode('register'); setErrorMsg(''); setSuccessMsg(''); setEmail(''); setPassword(''); }}
+            className={`py-2 rounded-lg text-[11px] sm:text-xs font-bold transition-all cursor-pointer ${mode === 'register' ? 'bg-white text-sky-700 shadow-xs' : 'text-slate-600 hover:text-slate-900'}`}
           >
             Register
           </button>
@@ -162,9 +147,14 @@ export function AuthModal({ initialMode = 'login', onClose, onLoginSuccess, onRe
             {errorMsg}
           </div>
         )}
+        {successMsg && (
+          <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-700 text-center font-bold">
+            {successMsg}
+          </div>
+        )}
 
         {/* Form */}
-        {mode === 'login' ? (
+        {mode !== 'register' ? (
           <form onSubmit={handleLogin} className="space-y-4 text-xs">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Email Address</label>
@@ -205,27 +195,10 @@ export function AuthModal({ initialMode = 'login', onClose, onLoginSuccess, onRe
               type="submit"
               className="w-full py-3 rounded-xl font-extrabold text-white bg-sky-600 hover:bg-sky-700 shadow-xs transition-all cursor-pointer flex items-center justify-center gap-2 text-sm"
             >
-              <span>Sign In</span>
+              <span>{mode === 'admin' ? 'Admin Sign In' : 'Student Sign In'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
 
-            {/* Quick One Click Admin Buttons */}
-            <div className="pt-4 border-t border-slate-200 space-y-2">
-              <p className="text-[10px] text-center uppercase tracking-widest text-slate-500 font-bold">One-Click Quick Admin Login</p>
-              <div className="grid grid-cols-1 gap-2">
-                <button
-                  type="button"
-                  onClick={quickPrimaryAdmin}
-                  className="p-2.5 rounded-xl bg-slate-50 border border-slate-200 hover:border-sky-400 text-slate-700 text-[11px] font-semibold text-left transition-all cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <ShieldCheck className="w-3.5 h-3.5 text-sky-600" />
-                  <div>
-                    <p className="text-slate-900 font-bold text-center">Mananjay (Owner)</p>
-                    <p className="text-[9px] text-slate-500 text-center">mananjayprasad7@gmail.com</p>
-                  </div>
-                </button>
-              </div>
-            </div>
           </form>
         ) : (
           <form onSubmit={handleRegister} className="space-y-3 text-xs">
@@ -382,6 +355,7 @@ export function AuthModal({ initialMode = 'login', onClose, onLoginSuccess, onRe
                   className="w-full pl-9 pr-4 py-1.5 text-xs text-slate-500 file:mr-4 file:py-1 file:px-3 file:rounded-full file:border-0 file:text-[10px] file:font-semibold file:bg-sky-50 file:text-sky-700 hover:file:bg-sky-100 cursor-pointer border border-slate-200 rounded-xl"
                 />
               </div>
+              <p className="mt-1 text-[10px] text-slate-500">Photo preview only; profile photo upload is not connected yet.</p>
             </div>
 
             <button

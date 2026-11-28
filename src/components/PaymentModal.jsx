@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, ShieldCheck, CheckCircle2, QrCode, CreditCard, Building, Lock, Printer, BookOpen, Award, Clock, Star } from 'lucide-react';
+import { X, ShieldCheck, CheckCircle2, QrCode, CreditCard, Building, Lock, Printer, Award, Clock, Star } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export function PaymentModal({ course, currentUser, onClose, onPaymentSuccess, companyInfo }) {
@@ -10,6 +10,7 @@ export function PaymentModal({ course, currentUser, onClose, onPaymentSuccess, c
   const [isProcessing, setIsProcessing] = useState(false);
   const [processStep, setProcessStep] = useState(1);
   const [paymentSuccessData, setPaymentSuccessData] = useState(null);
+  const [paymentError, setPaymentError] = useState('');
   
   const [editName, setEditName] = useState(currentUser?.name || '');
   const [editEmail, setEditEmail] = useState(currentUser?.email || '');
@@ -41,14 +42,14 @@ export function PaymentModal({ course, currentUser, onClose, onPaymentSuccess, c
   };
 
   const handlePay = () => {
+    setPaymentError('');
     setIsProcessing(true);
     setProcessStep(1);
 
     setTimeout(() => setProcessStep(2), 1000);
     setTimeout(() => setProcessStep(3), 2200);
 
-    setTimeout(() => {
-      setIsProcessing(false);
+    setTimeout(async () => {
       const txnId = `TXN-${Math.floor(100000 + Math.random() * 900000)}`;
       const receiptData = {
         txnId,
@@ -57,22 +58,21 @@ export function PaymentModal({ course, currentUser, onClose, onPaymentSuccess, c
         method: paymentMethod === 'upi' ? `UPI (${upiId})` : paymentMethod === 'card' ? 'Credit Card (Visa)' : `Netbanking (${selectedBank})`,
         courseTitle: course.title,
         studentName: editName || (currentUser ? currentUser.name : cardName),
-        studentEmail: editEmail || (currentUser ? currentUser.email : 'student@dibuzz.com')
+        studentEmail: currentUser?.email || editEmail
       };
-
-      setPaymentSuccessData(receiptData);
-
       try {
+        await onPaymentSuccess(course.id, receiptData);
+        setPaymentSuccessData(receiptData);
         confetti({
           particleCount: 80,
           spread: 60,
           origin: { y: 0.6 }
         });
       } catch (err) {
-        console.log(err);
+        setPaymentError(err?.message || 'Could not save your enrollment. Please try again.');
+      } finally {
+        setIsProcessing(false);
       }
-
-      onPaymentSuccess(course.id, receiptData);
     }, 3200);
   };
 
@@ -156,10 +156,11 @@ export function PaymentModal({ course, currentUser, onClose, onPaymentSuccess, c
 
               </div>
               
+              <p className="mb-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-800">Demo checkout only. No real payment will be processed.</p>
               <div className="bg-sky-50 border border-sky-100 rounded-2xl p-4 flex items-center justify-between">
                 <div>
                   <div className="text-xs text-sky-600 font-bold uppercase tracking-wider">Total Payable Amount</div>
-                  <div className="text-2xl font-black text-slate-900">₹{basePrice}</div>
+                  <div className="text-2xl font-black text-slate-900">₹{finalTotal.toLocaleString('en-IN')}</div>
                 </div>
                 <button
                   onClick={() => setShowPaymentGateway(true)}
@@ -179,16 +180,20 @@ export function PaymentModal({ course, currentUser, onClose, onPaymentSuccess, c
               <Lock className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold font-heading">DIBUZZ SafePay Gateway</h2>
-              <p className="text-xs text-slate-300 font-normal">256-Bit SSL Encrypted Official Payment Portal</p>
+              <h2 className="text-base font-bold font-heading">DIBUZZ Demo Checkout</h2>
+              <p className="text-xs text-slate-300 font-normal">Payment gateway is not connected</p>
             </div>
           </div>
 
           <div className="hidden sm:flex items-center gap-2 text-xs text-emerald-400 font-bold bg-slate-800 px-3 py-1.5 rounded-full border border-slate-700">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <span>Secure Billing</span>
+            <span>Demo Mode</span>
           </div>
         </div>
+
+        {paymentError && !paymentSuccessData && (
+          <div role="alert" className="border-b border-red-200 bg-red-50 px-5 py-3 text-sm font-medium text-red-800">{paymentError}</div>
+        )}
 
         {/* Success */}
         {paymentSuccessData ? (
@@ -198,9 +203,9 @@ export function PaymentModal({ course, currentUser, onClose, onPaymentSuccess, c
             </div>
 
             <div>
-              <h3 className="text-2xl font-black text-slate-900 font-heading">Payment Approved!</h3>
+              <h3 className="text-2xl font-black text-slate-900 font-heading">Demo Checkout Complete</h3>
               <p className="text-sm text-slate-600 mt-1">
-                You are enrolled in <strong className="text-slate-900">{course.title}</strong>
+                Demo enrollment recorded for <strong className="text-slate-900">{course.title}</strong>. No payment was processed.
               </p>
             </div>
 

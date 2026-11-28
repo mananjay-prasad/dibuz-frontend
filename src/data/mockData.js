@@ -152,18 +152,4 @@ export const INITIAL_INTERNSHIPS = [
 export const INITIAL_COURSES = [];
 export const INITIAL_VERIFIED_CERTIFICATES = [];
 
-// Only authorized Admins (no dummy test users)
-export const INITIAL_USERS = [
-  {
-    id: 101,
-    name: "Mananjay Prasad",
-    email: "mananjayprasad7@gmail.com",
-    password: "Mananjay@2006",
-    role: "admin",
-    joinedDate: "Jan 01, 2025",
-    phone: "+91 9128458850"
-  }
-];
-
-export const INITIAL_TRANSACTIONS = [];
 export const TESTIMONIALS = [];

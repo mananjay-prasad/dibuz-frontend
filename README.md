@@ -1,16 +1,19 @@
-# React + Vite
+# DIBUZZ Digital
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React and Vite site backed by Supabase.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+1. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `.env`.
+2. Install dependencies with `npm install`.
+3. Start the development server with `npm run dev`.
 
-## React Compiler
+## Supabase setup
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Create the owner account in Supabase Authentication first, using `mananjayprasad7@gmail.com`, then run `supabase_setup.sql` in the Supabase SQL Editor. The script keeps existing course and internship rows, links Auth users to profiles, removes the legacy plaintext profile password column, and adds role-based row security. It grants the existing owner account the trusted admin role. If you create that Auth user later, run the SQL script again to promote it.
 
-## Expanding the Oxlint configuration
+User invites and account disabling belong in Supabase Authentication. Admin status is stored in trusted Auth app metadata, not in a client-editable profile field.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## Payment status
+
+Checkout currently runs as a demo flow. It does not connect to a payment provider and does not collect money. Revenue shown in the admin panel is demo checkout data.

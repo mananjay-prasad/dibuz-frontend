@@ -131,7 +131,7 @@ export function CourseDetailModal({ course, onClose, onEnroll, isEnrolled }) {
           <div>
             <div className="text-xs text-slate-500 font-semibold">Course Fee</div>
             <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-slate-900 font-mono">Coming Soon</span>
+              <span className="text-2xl font-black text-slate-900 font-mono">₹{Number(course.price || 0).toLocaleString('en-IN')}</span>
             </div>
           </div>
 
@@ -149,7 +149,7 @@ export function CourseDetailModal({ course, onClose, onEnroll, isEnrolled }) {
               }}
               className="w-full sm:w-auto px-8 py-3 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold flex items-center justify-center gap-2 transition-all shadow-md shadow-sky-600/20"
             >
-              <span>Coming Soon</span>
+              <span>Enroll with demo checkout</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           )}

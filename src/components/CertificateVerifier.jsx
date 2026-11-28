@@ -1,11 +1,19 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ShieldCheck, Search, CheckCircle2, Printer, AlertCircle } from 'lucide-react';
 import { Logo } from './Logo';
 
-export function CertificateVerifier({ verifiedCertificates }) {
-  const [searchId, setSearchId] = useState('DBZ-2026-8891');
-  const [result, setResult] = useState(verifiedCertificates['DBZ-2026-8891']);
-  const [searched, setSearched] = useState(true);
+export function CertificateVerifier({ verifiedCertificates = {}, initialSearchId = '' }) {
+  const [searchId, setSearchId] = useState(initialSearchId);
+  const [result, setResult] = useState(initialSearchId ? verifiedCertificates[initialSearchId] || null : null);
+  const [searched, setSearched] = useState(Boolean(initialSearchId));
+
+  useEffect(() => {
+    if (!initialSearchId) return;
+    const cleaned = initialSearchId.trim().toUpperCase();
+    setSearchId(cleaned);
+    setResult(verifiedCertificates[cleaned] || null);
+    setSearched(true);
+  }, [initialSearchId, verifiedCertificates]);
 
   const handleVerify = (e) => {
     e?.preventDefault();
@@ -66,7 +74,7 @@ export function CertificateVerifier({ verifiedCertificates }) {
 
           <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-500 font-semibold">
             <span>Sample Verifiable IDs:</span>
-            {['DBZ-2026-8891', 'DBZ-2026-1042', 'DBZ-2026-5531'].map((id) => (
+            {Object.keys(verifiedCertificates).slice(0, 3).map((id) => (
               <button
                 key={id}
                 type="button"
@@ -76,6 +84,7 @@ export function CertificateVerifier({ verifiedCertificates }) {
                 {id}
               </button>
             ))}
+            {Object.keys(verifiedCertificates).length === 0 && <span>No certificates are listed yet.</span>}
           </div>
         </div>
 

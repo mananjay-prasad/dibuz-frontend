@@ -1,11 +1,11 @@
-import React, { useState, useCallback } from 'react';
+﻿import React, { useState, useCallback } from 'react';
 import {
   LayoutDashboard, BookOpen, Users, Plus, Trash2, Edit3, Briefcase, Filter, ShieldCheck,
-  X, RefreshCw, Database, Zap, AlertCircle, CheckCircle2, IndianRupee, Clock, Image as ImageIcon, HelpCircle, UserPlus
+  X, RefreshCw, Database, Zap, AlertCircle, CheckCircle2, IndianRupee, Clock, Image as ImageIcon, HelpCircle, ExternalLink
 } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 
-/* ─── Toast ─────────────────────────────────────────────────── */
+/* â”€â”€â”€ Toast â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Toast({ toasts, remove }) {
   if (!toasts.length) return null;
   return (
@@ -40,7 +40,7 @@ function useToast() {
   return { toasts, add, remove };
 }
 
-/* ─── Confirm Dialog ────────────────────────────────────────── */
+/* â”€â”€â”€ Confirm Dialog â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Confirm({ msg, onOk, onCancel }) {
   return (
     <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
@@ -64,7 +64,7 @@ function Confirm({ msg, onOk, onCancel }) {
   );
 }
 
-/* ─── Stat Card ─────────────────────────────────────────────── */
+/* â”€â”€â”€ Stat Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function StatCard({ label, value, sub, icon: Icon, color, loading }) {
   const C = {
     emerald: { border: 'border-emerald-200', icon: 'text-emerald-500', val: 'text-slate-900', sub: 'text-emerald-600' },
@@ -86,7 +86,7 @@ function StatCard({ label, value, sub, icon: Icon, color, loading }) {
   );
 }
 
-/* ─── Form Field wrapper ─────────────────────────────────────── */
+/* â”€â”€â”€ Form Field wrapper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Field({ label, children }) {
   return (
     <div>
@@ -97,7 +97,7 @@ function Field({ label, children }) {
 }
 const INP = "w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-900 text-sm placeholder-slate-400 focus:outline-none focus:border-violet-500 focus:ring-2 focus:ring-violet-200 transition-all";
 
-/* ─── Modal wrapper ──────────────────────────────────────────── */
+/* â”€â”€â”€ Modal wrapper â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function Modal({ title, icon: Icon, iconColor, onClose, children }) {
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm overflow-y-auto">
@@ -120,28 +120,28 @@ function Modal({ title, icon: Icon, iconColor, onClose, children }) {
   );
 }
 
-/* ═══════════════════════════════════════════════════════════════
+/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
    MAIN COMPONENT
-═══════════════════════════════════════════════════════════════ */
+â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
 export function AdminDashboard({
-  courses = [], setCourses,
-  internships = [], setInternships,
-  users = [], setUsers,
-  transactions = [], setTransactions,
-  faqs = [], setFaqs,
-  companyInfo = {}
-, refreshData}) {
+  courses = [],
+  internships = [],
+  users = [],
+  transactions = [],
+  faqs = [],
+  companyInfo = {},
+  refreshData,
+  dbStatus = 'CONNECTING'
+}) {
   const { toasts, add, remove } = useToast();
   const [tab,     setTab]     = useState('overview');
   const [sem,     setSem]     = useState('All');
   const [busy,    setBusy]    = useState(false);
-  const [db,      setDb]      = useState('online');
   const [confirm, setConfirm] = useState(null);
 
   /* modal states */
   const [showAddInt, setShowAddInt] = useState(false);
   const [showAddCrs, setShowAddCrs] = useState(false);
-  const [showAddUsr, setShowAddUsr] = useState(false);
   const [showAddFaq, setShowAddFaq] = useState(false);
   const [editInt,    setEditInt]    = useState(null);
   const [editCrs,    setEditCrs]    = useState(null);
@@ -154,10 +154,6 @@ export function AdminDashboard({
   /* add-course form */
   const blankCrs = { title: '', category: '', price: '', originalPrice: '', description: '', image: '', duration: '', badge: '', level: '', rating: '', studentsCount: '', reviewsCount: '' };
   const [cForm, setCForm] = useState(blankCrs);
-
-  /* add-user form */
-  const blankUsr = { name: '', email: '', phone: '', password: '', role: 'student' };
-  const [uForm, setUForm] = useState(blankUsr);
 
   /* add-faq form */
   const blankFaq = { question: '', answer: '', category: 'General' };
@@ -174,15 +170,18 @@ export function AdminDashboard({
     return true;
   });
 
-  /* ── Refresh ── */
+  /* â”€â”€ Refresh â”€â”€ */
   const refresh = async () => {
     setBusy(true);
-    if (refreshData) await refreshData();
-    add('Data synced with Supabase!', 'success');
-    setBusy(false);
+    try {
+      const synced = refreshData ? await refreshData() : false;
+      add(synced ? 'Data synced with Supabase.' : 'Supabase sync failed. Check the connection and database policies.', synced ? 'success' : 'error');
+    } finally {
+      setBusy(false);
+    }
   };
 
-  /* ── Handlers for Internships ── */
+  /* â”€â”€ Handlers for Internships â”€â”€ */
   const addInt = async (e) => {
     e.preventDefault();
     if (!iForm.title.trim()) { add('Title required', 'error'); return; }
@@ -193,7 +192,7 @@ export function AdminDashboard({
       const { error } = await supabase.from('internships').insert([payload]);
       if (error) throw error;
       setShowAddInt(false); setIForm(blankInt);
-      if (refreshData) refreshData(); add('Internship published!', 'success');
+      if (refreshData) await refreshData(); add('Internship published!', 'success');
     } catch (e) { add('Error: ' + e.message, 'error'); }
     finally { setBusy(false); }
   };
@@ -206,7 +205,7 @@ export function AdminDashboard({
     try {
       const { error } = await supabase.from('internships').update(payload).eq('id', Number(editInt.id));
       if (error) throw error;
-      setEditInt(null); if (refreshData) refreshData(); add('Internship updated!', 'success');
+      setEditInt(null); if (refreshData) await refreshData(); add('Internship updated!', 'success');
     } catch (e) { add('Update failed: ' + e.message, 'error'); }
     finally { setBusy(false); }
   };
@@ -218,13 +217,13 @@ export function AdminDashboard({
       try {
         const { error } = await supabase.from('internships').delete().eq('id', Number(id));
         if (error) throw error;
-        if (refreshData) refreshData(); add('Internship deleted!', 'success');
+        if (refreshData) await refreshData(); add('Internship deleted!', 'success');
       } catch (e) { add('Delete failed: ' + e.message, 'error'); }
       finally { setBusy(false); }
     }
   });
 
-  /* ── Handlers for Courses ── */
+  /* â”€â”€ Handlers for Courses â”€â”€ */
   const addCrs = async (e) => {
     e.preventDefault();
     if (!cForm.title.trim()) { add('Title required', 'error'); return; }
@@ -234,7 +233,7 @@ export function AdminDashboard({
       const { error } = await supabase.from('courses').insert([payload]);
       if (error) throw error;
       setShowAddCrs(false); setCForm(blankCrs);
-      if (refreshData) refreshData(); add('Course published!', 'success');
+      if (refreshData) await refreshData(); add('Course published!', 'success');
     } catch (e) { add('Error: ' + e.message, 'error'); }
     finally { setBusy(false); }
   };
@@ -246,7 +245,7 @@ export function AdminDashboard({
     try {
       const { error } = await supabase.from('courses').update(payload).eq('id', Number(editCrs.id));
       if (error) throw error;
-      setEditCrs(null); if (refreshData) refreshData(); add('Course updated!', 'success');
+      setEditCrs(null); if (refreshData) await refreshData(); add('Course updated!', 'success');
     } catch (e) { add('Update failed: ' + e.message, 'error'); }
     finally { setBusy(false); }
   };
@@ -258,42 +257,13 @@ export function AdminDashboard({
       try {
         const { error } = await supabase.from('courses').delete().eq('id', Number(id));
         if (error) throw error;
-        if (refreshData) refreshData(); add('Course deleted!', 'success');
+        if (refreshData) await refreshData(); add('Course deleted!', 'success');
       } catch (e) { add('Delete failed: ' + e.message, 'error'); }
       finally { setBusy(false); }
     }
   });
 
-  /* ── Handlers for Users ── */
-  const addUser = async (e) => {
-    e.preventDefault();
-    if (!uForm.email.trim() || !uForm.name.trim()) { add('Name & Email required', 'error'); return; }
-    setBusy(true);
-    try {
-      const { error } = await supabase.from('profiles').insert([{
-        name: uForm.name, email: uForm.email, phone: uForm.phone, password: uForm.password, role: uForm.role, joined_date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
-      }]);
-      if (error) throw error;
-      setShowAddUsr(false); setUForm(blankUsr);
-      if (refreshData) refreshData(); add('User created successfully!', 'success');
-    } catch (e) { add('Error: ' + e.message, 'error'); }
-    finally { setBusy(false); }
-  };
-
-  const delUsr = (id) => setConfirm({
-    msg: 'Delete this user permanently from Supabase?',
-    onOk: async () => {
-      setConfirm(null); setBusy(true);
-      try {
-        const { error } = await supabase.from('profiles').delete().eq('id', Number(id));
-        if (error) throw error;
-        if (refreshData) refreshData(); add('User deleted!', 'success');
-      } catch (e) { add('Delete failed: ' + e.message, 'error'); }
-      finally { setBusy(false); }
-    }
-  });
-
-  /* ── Handlers for FAQs ── */
+  /* â”€â”€ Handlers for Users â”€â”€ */
   const addFaq = async (e) => {
     e.preventDefault();
     if (!fForm.question.trim() || !fForm.answer.trim()) return;
@@ -304,7 +274,7 @@ export function AdminDashboard({
       }]);
       if (error) throw error;
       setShowAddFaq(false); setFForm(blankFaq);
-      if (refreshData) refreshData(); add('FAQ Added!', 'success');
+      if (refreshData) await refreshData(); add('FAQ added!', 'success');
     } catch (e) { add('Error: ' + e.message, 'error'); }
     finally { setBusy(false); }
   };
@@ -317,7 +287,7 @@ export function AdminDashboard({
         question: editFaq.question, answer: editFaq.answer, category: editFaq.category
       }).eq('id', Number(editFaq.id));
       if (error) throw error;
-      setEditFaq(null); if (refreshData) refreshData(); add('FAQ Updated!', 'success');
+      setEditFaq(null); if (refreshData) await refreshData(); add('FAQ updated!', 'success');
     } catch (e) { add('Error: ' + e.message, 'error'); }
     finally { setBusy(false); }
   };
@@ -329,7 +299,7 @@ export function AdminDashboard({
       try {
         const { error } = await supabase.from('faqs').delete().eq('id', Number(id));
         if (error) throw error;
-        if (refreshData) refreshData(); add('FAQ Deleted!', 'success');
+        if (refreshData) await refreshData(); add('FAQ deleted!', 'success');
       } catch (e) { add('Error: ' + e.message, 'error'); }
       finally { setBusy(false); }
     }
@@ -360,7 +330,7 @@ export function AdminDashboard({
 
       <div className="min-h-screen bg-slate-50 text-slate-900 pb-20">
 
-        {/* ══ HEADER ══════════════════════════════════════════════ */}
+        {/* â•â• HEADER â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <div className="bg-white border-b border-slate-200 sticky top-0 z-40">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between gap-4 py-4">
@@ -376,10 +346,10 @@ export function AdminDashboard({
 
               <div className="flex items-center gap-2">
                 <a href="https://supabase.com/dashboard/project/ztccsmsmjkzhtyfklkyl/editor" target="_blank" rel="noopener noreferrer" 
-                  className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-[10px] font-bold text-emerald-700 transition-all cursor-pointer shadow-sm">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  className={`hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-[10px] font-bold transition-all shadow-sm ${dbStatus === 'CONNECTED' ? 'border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700' : 'border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-700'}`}>
+                  <span className={`w-1.5 h-1.5 rounded-full ${dbStatus === 'CONNECTED' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                   <Database className="w-3 h-3" />
-                  Open Supabase DB
+                  {dbStatus === 'CONNECTED' ? 'Supabase connected' : dbStatus === 'CONNECTING' ? 'Connecting...' : 'Supabase issue'}
                 </a>
                 <button onClick={refresh} disabled={busy}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200 text-slate-600 text-xs font-bold transition-all cursor-pointer shadow-sm">
@@ -406,24 +376,24 @@ export function AdminDashboard({
           </div>
         </div>
 
-        {/* ══ BODY ════════════════════════════════════════════════ */}
+        {/* â•â• BODY â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 fade-up">
 
-          {/* ── OVERVIEW ── */}
+          {/* â”€â”€ OVERVIEW â”€â”€ */}
           {tab === 'overview' && (
             <div className="space-y-8">
               <div className="relative bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 overflow-hidden shadow-sm">
                 <div className="relative">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold uppercase tracking-wider mb-3">
-                    <ShieldCheck className="w-3 h-3" /> Real-time DB Synced
+                  <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[10px] font-bold uppercase tracking-wider mb-3 ${dbStatus === 'CONNECTED' ? 'bg-emerald-50 border-emerald-200 text-emerald-700' : 'bg-amber-50 border-amber-200 text-amber-700'}`}>
+                    <ShieldCheck className="w-3 h-3" /> {dbStatus === 'CONNECTED' ? 'Supabase data is synced' : dbStatus === 'CONNECTING' ? 'Connecting to Supabase' : 'Supabase needs attention'}
                   </div>
                   <h1 className="text-2xl sm:text-4xl font-black text-slate-900">{companyInfo.name || 'DIBUZZ DIGITAL PRIVATE LIMITED'}</h1>
-                  <p className="text-xs text-slate-500 mt-2 font-medium">MCA & MSME Recognized · UDYAM-BR-26-0242688</p>
+                  <p className="text-xs text-slate-500 mt-2 font-medium">MCA & MSME Recognized Â· UDYAM-BR-26-0242688</p>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                <StatCard label="Platform Revenue" value={`₹${totalRevenue.toLocaleString('en-IN')}`} sub={`${transactions.length} transactions`} icon={IndianRupee} color="emerald" loading={busy} />
+                <StatCard label="Recorded Revenue" value={`â‚¹${totalRevenue.toLocaleString('en-IN')}`} sub={`${transactions.length} demo checkout records`} icon={IndianRupee} color="emerald" loading={busy} />
                 <StatCard label="Internships"      value={internships.length || 0}  sub="Active Programs"     icon={Briefcase}    color="violet" loading={busy} />
                 <StatCard label="Courses"           value={courses.length}            sub="Active Tracks"           icon={BookOpen}     color="indigo" loading={busy} />
                 <StatCard label="Users"             value={users.length}              sub={`Admins: ${adminCount}`} icon={Users}        color="amber"  loading={busy} />
@@ -438,9 +408,9 @@ export function AdminDashboard({
                   <div className="p-2 rounded-xl bg-indigo-50 text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-colors"><Plus className="w-5 h-5"/></div>
                   <span className="font-bold text-slate-800">Add Course</span>
                 </button>
-                <button onClick={() => { setShowAddUsr(true); setTab('users'); }} className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-amber-300 hover:shadow-md transition-all flex flex-col gap-2 items-start cursor-pointer group">
-                  <div className="p-2 rounded-xl bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors"><UserPlus className="w-5 h-5"/></div>
-                  <span className="font-bold text-slate-800">Add User</span>
+                <button onClick={() => setTab('users')} className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-amber-300 hover:shadow-md transition-all flex flex-col gap-2 items-start cursor-pointer group">
+                  <div className="p-2 rounded-xl bg-amber-50 text-amber-600 group-hover:bg-amber-600 group-hover:text-white transition-colors"><Users className="w-5 h-5"/></div>
+                  <span className="font-bold text-slate-800">View Users</span>
                 </button>
                 <button onClick={() => { setShowAddFaq(true); setTab('faqs'); }} className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-emerald-300 hover:shadow-md transition-all flex flex-col gap-2 items-start cursor-pointer group">
                   <div className="p-2 rounded-xl bg-emerald-50 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white transition-colors"><Plus className="w-5 h-5"/></div>
@@ -450,7 +420,7 @@ export function AdminDashboard({
             </div>
           )}
 
-          {/* ── INTERNSHIPS ── */}
+          {/* â”€â”€ INTERNSHIPS â”€â”€ */}
           {tab === 'internships' && (
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -471,6 +441,7 @@ export function AdminDashboard({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                {filteredInts.length === 0 && <p className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">No internships match this filter. Add an internship to publish one.</p>}
                 {filteredInts.map(item => (
                   <div key={item.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-violet-300 hover:shadow-lg transition-all group flex flex-col">
                     {item.image && (
@@ -515,7 +486,7 @@ export function AdminDashboard({
             </div>
           )}
 
-          {/* ── COURSES ── */}
+          {/* â”€â”€ COURSES â”€â”€ */}
           {tab === 'courses' && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
@@ -527,6 +498,7 @@ export function AdminDashboard({
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                {courses.length === 0 && <p className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">No courses yet. Add a course to publish one.</p>}
                 {courses.map(c => (
                   <div key={c.id} className="bg-white border border-slate-200 rounded-2xl overflow-hidden hover:border-indigo-300 hover:shadow-lg transition-all group flex flex-col">
                     {c.image && (
@@ -537,7 +509,7 @@ export function AdminDashboard({
                     <div className="p-5 flex-1 flex flex-col">
                       <div className="flex justify-between mb-3">
                         <span className="text-[10px] px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold">{c.category}</span>
-                        <span className="text-xs font-black text-emerald-600 font-mono">₹{Number(c.price).toLocaleString('en-IN')}</span>
+                        <span className="text-xs font-black text-emerald-600 font-mono">â‚¹{Number(c.price).toLocaleString('en-IN')}</span>
                       </div>
                       <h4 className="font-bold text-slate-900 text-sm mb-2">{c.title}</h4>
                       <p className="text-xs text-slate-500 line-clamp-3 mb-4">{c.description}</p>
@@ -559,27 +531,29 @@ export function AdminDashboard({
             </div>
           )}
 
-          {/* ── USERS ── */}
+          {/* â”€â”€ USERS â”€â”€ */}
           {tab === 'users' && (
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <h2 className="text-xl font-black text-slate-900">Users</h2>
-                <button onClick={() => setShowAddUsr(true)}
-                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-md transition-all cursor-pointer">
-                  <UserPlus className="w-4 h-4" /> Add User
-                </button>
+                <a href="https://supabase.com/dashboard/project/ztccsmsmjkzhtyfklkyl/auth/users" target="_blank" rel="noopener noreferrer"
+                  className="flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold shadow-md transition-all">
+                  <ExternalLink className="w-4 h-4" /> Manage Auth Users
+                </a>
               </div>
+              <p className="text-xs text-slate-500">Create, invite, disable, and promote accounts in Supabase Auth. The account role is controlled by trusted Auth metadata.</p>
               <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs min-w-[600px]">
+                  <table className="w-full text-left text-xs min-w-[520px]">
                     <thead>
                       <tr className="bg-slate-50 border-b border-slate-200">
-                        {['#', 'Name', 'Email', 'Role', 'Joined', 'Actions'].map(h => (
+                        {['#', 'Name', 'Email', 'Role', 'Joined'].map(h => (
                           <th key={h} className="px-4 py-3 text-slate-500 font-bold uppercase text-[10px] tracking-widest">{h}</th>
                         ))}
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
+                      {users.length === 0 && <tr><td colSpan={5} className="px-4 py-8 text-center text-slate-500">No user profiles are available. Sync after the Supabase security migration is applied.</td></tr>}
                       {users.map(u => (
                         <tr key={u.id} className="hover:bg-slate-50 transition-colors">
                           <td className="px-4 py-3 font-mono text-violet-600 font-bold text-[10px]">#{users.length - users.findIndex(x => x.id === u.id)}</td>
@@ -590,12 +564,7 @@ export function AdminDashboard({
                               u.role === 'admin' ? 'bg-violet-100 text-violet-700 border border-violet-200' : 'bg-slate-100 text-slate-600 border border-slate-200'
                             }`}>{u.role || 'student'}</span>
                           </td>
-                          <td className="px-4 py-3 text-slate-500">{u.joinedDate || u.joined_date || '—'}</td>
-                          <td className="px-4 py-3">
-                            <button onClick={() => delUsr(u.id)} className="text-red-500 hover:text-red-700 p-1 bg-red-50 hover:bg-red-100 rounded-md cursor-pointer transition-colors">
-                              <Trash2 className="w-4 h-4" />
-                            </button>
-                          </td>
+                          <td className="px-4 py-3 text-slate-500">{u.joinedDate || u.joined_date || 'â€”'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -605,7 +574,7 @@ export function AdminDashboard({
             </div>
           )}
 
-          {/* ── FAQS ── */}
+          {/* â”€â”€ FAQS â”€â”€ */}
           {tab === 'faqs' && (
             <div className="space-y-6">
               <div className="flex items-center justify-between">
@@ -616,6 +585,7 @@ export function AdminDashboard({
                 </button>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {faqs.length === 0 && <p className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">No FAQs yet. Add a question and answer to publish one.</p>}
                 {faqs.map(faq => (
                   <div key={faq.id} className="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm">
                      <div className="flex justify-between items-start gap-3">
@@ -635,9 +605,10 @@ export function AdminDashboard({
             </div>
           )}
 
-          {/* ── REVENUE ── */}
+          {/* â”€â”€ REVENUE â”€â”€ */}
           {tab === 'revenue' && (
             <div className="space-y-6">
+              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800">These are demo checkout records. No payment gateway is connected, so this is not verified revenue.</div>
                <div className="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left text-xs min-w-[600px]">
@@ -649,14 +620,15 @@ export function AdminDashboard({
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
+                      {transactions.length === 0 && <tr><td colSpan={6} className="px-4 py-8 text-center text-slate-500">No transactions recorded yet.</td></tr>}
                       {transactions.map(t => (
                         <tr key={t.id} className="hover:bg-slate-50 transition-colors">
                           <td className="px-4 py-3 font-mono text-violet-600 text-[10px]">#{transactions.length - transactions.findIndex(x => x.id === t.id)}</td>
                           <td className="px-4 py-3 text-slate-900 font-bold">{t.userName || t.user_name}</td>
                           <td className="px-4 py-3 text-slate-700">{t.courseTitle || t.course_title}</td>
-                          <td className="px-4 py-3 text-emerald-600 font-black font-mono">₹{Number(t.amount).toLocaleString('en-IN')}</td>
+                          <td className="px-4 py-3 text-emerald-600 font-black font-mono">â‚¹{Number(t.amount).toLocaleString('en-IN')}</td>
                           <td className="px-4 py-3 text-slate-600">{t.method}</td>
-                          <td className="px-4 py-3 text-slate-500">{t.date || t.created_at || '—'}</td>
+                          <td className="px-4 py-3 text-slate-500">{t.date || t.created_at || 'â€”'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -668,7 +640,7 @@ export function AdminDashboard({
         </div>
       </div>
 
-      {/* ══════════════ MODALS ══════════════ */}
+      {/* â•â•â•â•â•â•â•â•â•â•â•â•â•â• MODALS â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
 
       {/* Add/Edit Internship */}
       {(showAddInt || editInt) && (
@@ -684,10 +656,9 @@ export function AdminDashboard({
   <Field label="Mode">
     <input type="text" value={editInt ? editInt.mode : iForm.mode} onChange={e => editInt ? setEditInt(p => ({...p, mode: e.target.value})) : setIForm(p => ({ ...p, mode: e.target.value }))} className={INP} />
   </Field>
-  <div>
-                <label className={LBL}>Stipend / Fee</label>
+  <Field label="Stipend / Fee">
                 <input type="text" placeholder="e.g. Coming Soon or Free" value={editInt ? editInt.stipend : iForm.stipend} onChange={e => editInt ? setEditInt(p => ({...p, stipend: e.target.value})) : setIForm(p => ({ ...p, stipend: e.target.value }))} className={INP} />
-              </div>
+  </Field>
             </div>
             <Field label="Image URL">
               <div className="relative">
@@ -750,10 +721,10 @@ export function AdminDashboard({
   <Field label="Level">
     <input type="text" placeholder="e.g. All Levels" value={editCrs ? editCrs.level : cForm.level} onChange={e => editCrs ? setEditCrs(p => ({...p, level: e.target.value})) : setCForm(p => ({ ...p, level: e.target.value }))} className={INP} />
   </Field>
-  <Field label="Price (₹)">
+  <Field label="Price (â‚¹)">
                 <input type="number" value={editCrs ? editCrs.price : cForm.price} onChange={e => editCrs ? setEditCrs(p => ({...p, price: e.target.value})) : setCForm(p => ({ ...p, price: e.target.value }))} className={INP} />
               </Field>
-              <Field label="Original Price (₹)">
+              <Field label="Original Price (â‚¹)">
     <input type="number" value={editCrs ? (editCrs.originalPrice || editCrs.original_price) : cForm.originalPrice} onChange={e => editCrs ? setEditCrs(p => ({...p, originalPrice: e.target.value})) : setCForm(p => ({ ...p, originalPrice: e.target.value }))} className={INP} />
   </Field>
   <Field label="Rating (0-5)">
@@ -773,35 +744,6 @@ export function AdminDashboard({
               {busy ? 'Saving...' : 'Save Course'}
             </button>
           </form>
-        </Modal>
-      )}
-
-      {/* Add User */}
-      {showAddUsr && (
-        <Modal title="Add User" icon={UserPlus} iconColor="bg-amber-50 text-amber-600 border-amber-200" onClose={() => setShowAddUsr(false)}>
-           <form onSubmit={addUser} className="space-y-4">
-              <Field label="Full Name *">
-                <input required type="text" value={uForm.name} onChange={e => setUForm(p => ({...p, name: e.target.value}))} className={INP} />
-              </Field>
-              <Field label="Email Address *">
-                <input required type="email" value={uForm.email} onChange={e => setUForm(p => ({...p, email: e.target.value}))} className={INP} />
-              </Field>
-              <Field label="Phone">
-                <input type="text" value={uForm.phone} onChange={e => setUForm(p => ({...p, phone: e.target.value}))} className={INP} />
-              </Field>
-              <Field label="Password (Optional)">
-                <input type="text" placeholder="Leave empty for generic student" value={uForm.password} onChange={e => setUForm(p => ({...p, password: e.target.value}))} className={INP} />
-              </Field>
-              <Field label="Role">
-                <select value={uForm.role} onChange={e => setUForm(p => ({...p, role: e.target.value}))} className={INP}>
-                  <option value="student">Student</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </Field>
-              <button type="submit" disabled={busy} className="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-black text-sm transition-all cursor-pointer disabled:opacity-50">
-                Create User
-              </button>
-           </form>
         </Modal>
       )}
 
